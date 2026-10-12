@@ -4,6 +4,13 @@ import os
 import wmi
 import subprocess
 
+from flask import Flask , jsonify
+
+app = Flask(__name__)
+CPU_LIMIT=85
+RAM_LIMIT=80
+DISK_LIMIT=90
+
 
 
 def get_gpu_usage():
@@ -39,61 +46,39 @@ def get_gpu_usage():
     except (subprocess.SubprocessError, ValueError):
         return None
 
-   
 
-count =1
-while True:
-    os.system('cls' if os.name== 'nt' else 'clear')
-    
-    
+
+@app.get('/metrics')    
+
+def get_metrics():
+    cpu=psutil.cpu_percent(interval=1)
+    ram=psutil.virtual_memory()
+    disk = psutil.disk_usage("C:\\")
     gpu_usage = get_gpu_usage()
-    cpu = psutil.cpu_percent(interval=1)
-    ram = psutil.virtual_memory()
-    disk = psutil.disk_usage('C:\\')
-   
-    print("=" * 35)
-    print('      SYSTEM MONITOR')
-    print("=" * 35)
-    print(f"Measurement: {count}")
-    print()
-    print(f"Cpu usage: {cpu}%")
-    print(f"ram usage: {ram.percent}%")
-    print(f"disk.percent: {disk.percent}%")
-    print("=" * 35)
-    if gpu_usage is not None:
-      print(f"GPU 3D Usage : {gpu_usage}%")
-    else:
-      print("GPU 3D Usage : Unavailable")
-
-
-    print()
-    print("-"*42)
-    print("ALERTS")
-    print("-"*42)
-
-
-    CPU_LIMIT=85
-    RAM_LIMIT=80
-    DISK_LIMIT=90
     alerts=[]
     if cpu >= CPU_LIMIT:
-       alerts.append("Warning! High CPU Usage")
+          alerts.append("Warning! High CPU Usage")
     if ram.percent>=RAM_LIMIT:
-       alerts.append("Warning! High Ram Usage")
+          alerts.append("Warning! High Ram Usage")
     if disk.percent>=DISK_LIMIT:
-       alerts.append("Warning! High Disk Usage") 
-    if alerts:
-       for alert in alerts:
-          print(alert)
-    else:
-       print("All monitored resource under limits")              
+          alerts.append("Warning! High Disk Usage") 
 
-    print("Refreshing... press Ctrl+C to stop")
+    return jsonify ({
+            "cpu":cpu,
+            "ram":ram.percent,
+            "disk":disk.percent,
+            "gpu_3d":gpu_usage,
+            "alerts":alerts,
+            "status":(
+                "warning"
+                if alerts
+                else "All monitor resources under limits"
+            )
+        })
+             
 
-
-    count +=1
-    time.sleep(2)
-  
-  
+   
+if __name__ == "__main__":
+     app.run(host="127.0.0.1" , port=5000 , debug=False)
 
 
