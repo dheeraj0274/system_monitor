@@ -3,13 +3,15 @@ import { METRICS_ENDPOINT } from "../config/constants";
 
 export const fetchSystemMetrics = async()=>{
     const response = await fetch(METRICS_ENDPOINT)
+     
 
 
     if( !response.ok){
         throw new Error(`Metrics API failed: HTTP ${response.status}`)
     }
 
-    const result = await result.json();
+    const result = await response.json();
+   
 
     if (result.success === 'false'){
         throw new Error(result.message || 'unable to find system metrics' )

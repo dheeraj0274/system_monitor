@@ -33,7 +33,7 @@ export default function MetricCard({ type, title, value, subtitle, history = [] 
           </h3>
         </div>
 
-        <div className={`rounded-xl bg-white/5 p-3 ${colors[type] || "text-white"}`}>
+        <div className={`rounded-xl bg-black p-3 ${colors[type] || "text-white"}`}>
           <Icon size={22} />
         </div>
       </div>
