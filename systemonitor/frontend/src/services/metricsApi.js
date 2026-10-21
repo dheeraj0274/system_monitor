@@ -1,5 +1,5 @@
-import { METRICS_ENDPOINT } from "@/config/constant";
-import { error } from "node_modules/@base-ui/react/avatar/image/AvatarImageDataAttributes";
+import { METRICS_ENDPOINT } from "../config/constants";
+
 
 export const fetchSystemMetrics = async()=>{
     const response = await fetch(METRICS_ENDPOINT)
@@ -27,4 +27,4 @@ export const fetchSystemMetrics = async()=>{
         alerts:Array.isArray(data.alerts) ? data.alerts : [],
         status:data.status || 'Normal'
     }
-}
+} 

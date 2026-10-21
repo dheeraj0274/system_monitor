@@ -1,7 +1,6 @@
 import psutil
 import time
-import os
-import wmi
+
 import subprocess
 
 from flask import Flask , jsonify
