@@ -4,7 +4,24 @@ const PORT =5001
 
 const app = express()
 
-app.use(cors({origin:'http://localhost:5173'}))
+
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+  "https://YOUR-ACTUAL-PROJECT.vercel.app",
+]);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin not allowed by CORS"));
+    },
+  })
+);
+
 
 app.get('/',(req,res)=>{
     res.send("System monitor noedjs is running")
@@ -26,6 +43,6 @@ app.get('/metrics',async (req,res)=>{
     }
 })
 
-app.listen(PORT , (req,res)=>{
-    console.log(`server is running on the port ${PORT}`)
-})
+app.listen(5001, "127.0.0.1", () => {
+  console.log("SysPulse local agent running on 127.0.0.1:5001");
+});
